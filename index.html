@@ -32,14 +32,27 @@ og: "The personal blog of Daniel Bower"
 
     <div class="latest-photo">
         {% assign sorted_photos = site.data.photos | sort: 'date' | reverse %}
-        {% for photo in sorted_photos limit: 1 %}
+        {% assign latest = sorted_photos | first %}
         <p>
-            <img
-                src="/assets/img/photos/{{ photo.filename }}"
-                alt="{{ photo.alt }}"
-            />
+            <img id="home-photo" alt="" />
+            <noscript>
+                <img
+                    src="/assets/img/photos/{{ latest.filename }}"
+                    alt="{{ latest.alt }}"
+                />
+            </noscript>
         </p>
-        {% endfor %}
+        <script>
+            // Picks a different photo on each visit. The script runs straight
+            // after the empty img, so only the chosen photo is ever downloaded.
+            (function () {
+                var photos = [{% for photo in sorted_photos %}{ src: {{ photo.filename | prepend: "/assets/img/photos/" | jsonify }}, alt: {{ photo.alt | jsonify }} }{% unless forloop.last %}, {% endunless %}{% endfor %}];
+                var photo = photos[Math.floor(Math.random() * photos.length)];
+                var img = document.getElementById('home-photo');
+                img.alt = photo.alt;
+                img.src = photo.src;
+            })();
+        </script>
     </div>
 
     <hr />
