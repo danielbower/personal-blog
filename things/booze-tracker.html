@@ -43,6 +43,7 @@ og: "Tracking how much booze I drink with the aim of keeping under 14 units a we
   .drinks-chart th, .drinks-chart td { text-align: left; padding: 7px 12px 7px 0; border-bottom: 1px dotted var(--dc-grey-light); }
   .drinks-chart th { position: sticky; top: 0; background: var(--background-color); font-weight: 400; color: var(--dc-date); border-bottom: 1px solid var(--dc-rule); }
   .drinks-chart .dc-n { text-align: right; padding-right: 0; }
+  .drinks-chart .dc-drinks { color: var(--dc-date); }
   .drinks-chart .dc-heavy-day .dc-n { color: var(--dc-accent); }
   .drinks-chart .dc-heavy-day .dc-n::before { content: ""; display: inline-block; width: .375rem; height: .375rem; border-radius: 50%; background: var(--dc-accent); margin-right: 8px; vertical-align: middle; }
   .drinks-chart .dc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -79,10 +80,10 @@ og: "Tracking how much booze I drink with the aim of keeping under 14 units a we
 
   <section class="dc-section" id="dc-numbers">
     <h2>The numbers</h2>
-    <p class="dc-note" id="dc-numbers-note">Raw daily data. Blue marks a day over 2 units in total.</p>
+    <p class="dc-note" id="dc-numbers-note">One row per day. Drinks lists each drink's units, and blue marks a day over 2 units in total.</p>
     <div class="dc-table-wrap">
       <table>
-        <thead><tr><th>Date</th><th class="dc-n">Units</th></tr></thead>
+        <thead><tr><th>Date</th><th>Drinks</th><th class="dc-n">Units</th></tr></thead>
         <tbody id="dc-rows"></tbody>
       </table>
     </div>
@@ -210,20 +211,39 @@ og: "Tracking how much booze I drink with the aim of keeping under 14 units a we
     var body = document.getElementById('dc-rows');
     body.textContent = '';
 
-    // A day can have several entries, so the marker goes by the day's total.
-    var dayTotals = {};
+    // One row per day: entries arrive newest first, so grouping in order
+    // keeps the days in order too.
+    var days = [];
+    var byDay = {};
     entries.forEach(function (entry) {
-      dayTotals[entry.drank_on] = (dayTotals[entry.drank_on] || 0) + Number(entry.units);
+      var day = byDay[entry.drank_on];
+      if (!day) {
+        day = byDay[entry.drank_on] = { date: entry.drank_on, drinks: [], total: 0 };
+        days.push(day);
+      }
+      day.drinks.push(Number(entry.units));
+      day.total += Number(entry.units);
     });
 
-    entries.forEach(function (entry) {
+    days.forEach(function (day) {
       var row = document.createElement('tr');
       var date = document.createElement('td');
+      var drinks = document.createElement('td');
       var units = document.createElement('td');
-      date.textContent = formatDate(entry.drank_on);
-      units.textContent = formatUnits(Number(entry.units));
+      date.textContent = formatDate(day.date);
+      drinks.className = 'dc-drinks';
+      // A dry day is logged as a 0-unit entry, which isn't a drink.
+      var drunk = day.drinks.filter(function (n) { return n > 0; });
+      if (!drunk.length) { drinks.textContent = '—'; }
+      drunk.forEach(function (n, i) {
+        if (i) { drinks.appendChild(document.createTextNode(' + ')); }
+        var drink = document.createElement('span');
+        drink.textContent = formatUnits(n);
+        drinks.appendChild(drink);
+      });
+      units.textContent = formatUnits(day.total);
       units.className = 'dc-n';
-      if (Math.round(dayTotals[entry.drank_on] * 10) / 10 > DAILY) {
+      if (Math.round(day.total * 10) / 10 > DAILY) {
         row.className = 'dc-heavy-day';
         var hidden = document.createElement('span');
         hidden.className = 'dc-sr';
@@ -231,6 +251,7 @@ og: "Tracking how much booze I drink with the aim of keeping under 14 units a we
         units.appendChild(hidden);
       }
       row.appendChild(date);
+      row.appendChild(drinks);
       row.appendChild(units);
       body.appendChild(row);
     });
