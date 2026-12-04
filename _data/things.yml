@@ -24,3 +24,6 @@
     - title: Style
       url: /things/style/
       description: A design system of sorts for my blog.
+    - title: Do!! You!!! mini player
+      url: https://github.com/danielbower/doyou-radio
+      description: An unofficial macOS menu bar app that plays Do!!You!!! radio.
