@@ -257,12 +257,17 @@ permalink: /things/bin-day/
 
   // --- Turning the raw data into what's on screen -------------------------
   function render(bins) {
-    var now = new Date();
+    // Hackney stamps every collection at about 2am, so comparing against the
+    // current time would skip today's collection before the bins are actually
+    // emptied. Compare against midnight this morning instead, so today's
+    // collection stays up all day.
+    var startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
 
-    // For each bin, find the soonest date that hasn't happened yet.
+    // For each bin, find the soonest date that's today or later.
     var rows = bins.map(function (bin) {
       var next = bin.dates
-        .filter(function (d) { return d >= now; })
+        .filter(function (d) { return d >= startOfToday; })
         .sort(function (a, b) { return a - b; })[0];
       return next ? { name: bin.name, date: next } : null;
     }).filter(Boolean).sort(function (a, b) { return a.date - b.date; });
