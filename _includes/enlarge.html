@@ -1,0 +1,51 @@
+<script>
+  // Click to enlarge for captioned images (.article-content figure > img).
+  (function () {
+    if (!window.HTMLDialogElement) return;
+    var dialog;
+
+    function build() {
+      dialog = document.createElement('dialog');
+      dialog.className = 'enlarge';
+      dialog.innerHTML = '<button type="button" class="enlarge-close">Close</button>' +
+        '<div class="enlarge-scroll" tabindex="0"><img alt=""></div>';
+      // Click anywhere to close. Escape works too, via the dialog element.
+      dialog.addEventListener('click', function () { dialog.close(); });
+      document.body.appendChild(dialog);
+    }
+
+    function open(source) {
+      if (!dialog) build();
+      var image = dialog.querySelector('img');
+      var scroll = dialog.querySelector('.enlarge-scroll');
+      image.src = source.currentSrc || source.src;
+      image.alt = source.alt;
+      dialog.setAttribute('aria-label', source.alt);
+      dialog.showModal();
+
+      // Fit to the screen. If that is barely bigger than it was on the page
+      // (a wide diagram on a phone), go larger and let the reader pan instead.
+      var shown = source.clientWidth;
+      var fit = Math.min(
+        scroll.clientWidth,
+        scroll.clientHeight * source.naturalWidth / source.naturalHeight,
+        source.naturalWidth
+      );
+      if (fit < shown * 1.2) fit = Math.max(shown, Math.min(source.naturalWidth, 1000));
+      image.style.width = Math.floor(fit) + 'px';
+      scroll.scrollTo(0, 0);
+    }
+
+    function enable(image) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'enlarge-open';
+      button.setAttribute('aria-label', 'Enlarge image: ' + image.alt);
+      image.replaceWith(button);
+      button.appendChild(image);
+      button.addEventListener('click', function () { open(image); });
+    }
+
+    document.querySelectorAll('.article-content figure > img').forEach(enable);
+  })();
+</script>

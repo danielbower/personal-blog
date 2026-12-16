@@ -503,6 +503,69 @@ p.readmore {
   text-align: center;
 }
 
+/* Click to enlarge, see _includes/enlarge.html */
+.enlarge-open {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.enlarge-open:focus-visible,
+.enlarge-close:focus-visible {
+  outline: 2px solid #4b4bd2;
+  outline-offset: 2px;
+}
+
+.enlarge {
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 5rem 2rem 2rem;
+  border: 0;
+  background: var(--background-color);
+  cursor: zoom-out;
+}
+
+.enlarge-scroll {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  outline: none;
+}
+
+.enlarge-scroll img {
+  flex: none;
+  max-width: none;
+  height: auto;
+  margin: auto;
+}
+
+.enlarge-close {
+  position: absolute;
+  top: 1rem;
+  right: 2rem;
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  color: var(--text-color);
+  font: inherit;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+html:has(.enlarge[open]) {
+  overflow: hidden;
+}
+
 /* Syntax Highlighting */
 .highlighter-rouge {
   margin: 2.4rem 0;
