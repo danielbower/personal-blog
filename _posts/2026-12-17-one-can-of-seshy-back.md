@@ -1,7 +1,7 @@
 ---
 layout: post
-title: "One can of Seshy Back"
-date: 2026-12-17
+title: "One can of Sheshy Back"
+date: 2026-12-16
 categories:
 og: ""
 ---
@@ -20,7 +20,7 @@ The friction occurs when you are reminded to log your alcohol consumption for th
 
 # Booze tracker design history
 
-_If you're not really interested in how I made [my booze tracker](/things/booze-tracker/) but are interested in my reflections on language models and form design, you might want to [skip ahead](#your-users-will-prefer-their-own-apps)._
+_If you're not really interested in how I made my [booze tracker](/things/booze-tracker/) but are interested in my reflections on language models and form design, you might want to [skip ahead](#your-users-will-prefer-their-own-apps)._
 
 I am a regular Claude user and figured that the scheduled tasks would work well as a daily reminder to log how much I'd drunk the day before. More importantly, by using Claude I can make use of the £20 a month worth of inference I am paying for, and the plan is for that to replace all the spinners once I have somewhere to store my drinking data. For that I decided to use [Supabase](https://supabase.com). Supabase lets you set up a PostgreSQL database for free and it comes with a [Model Context Protocol (MCP) connector](https://en.wikipedia.org/wiki/Model_Context_Protocol) to allow read/write access via Claude.
 
@@ -46,7 +46,7 @@ But unlike the smartphone wave, where the user was required to bring their own d
 
 Consider a typical Government Digital Service (GDS)-style form, it will look something like this:
 
-![A typical GDS-style form, from start to finish](/assets/img/form-flow-gds-style.webp)
+![A typical GDS-style form, from start to end](/assets/img/form-flow-gds-style.webp)
 
 Forms like this ask questions in the service's terms. Good research will lead us away from jargon and towards plain language, but we're still designing for some "average user" and that means making choices on behalf of everyone.
 
@@ -61,7 +61,7 @@ So what if we super-powered a form with a language model? What new patterns migh
 
 From these ideas a new, but not entirely unfamiliar, form might emerge, something that looks a little like this:
 
-![A hybrid form, where an AI works towards a goal using standard questions and a memory file](/assets/img/form-flow-ai-hybrid.webp)
+![A hybrid form, with goal seeking AI, standard questions and a service memory](/assets/img/form-flow-ai-hybrid.webp)
 
 In the case of my booze tracker the goal was pretty simple: establish how many units of alcohol Dan drank yesterday. But I see no reason why this couldn't be something much more complex. Establish how much tax Dan should pay, or calculate Dan's pack years based on "10 a day for a few years in my twenties and only on occasion since then".
 
